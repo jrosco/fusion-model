@@ -1,6 +1,6 @@
-# ichor-model
+# fusion-model
 
-The shared resource schema for the [ichor](https://github.com/jrosco/ichor) infrastructure
+The shared resource schema for the [fusion](https://github.com/jrosco/fusion) infrastructure
 engine.
 
 Defines the `Resource` type, the `Stamped` wire view (`{id, provider, config}`), and the
