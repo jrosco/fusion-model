@@ -1,0 +1,55 @@
+namespace model
+
+// The resource schema. Config constructs these typed values; providers match them.
+// The engine NEVER sees this type — it carries only the opaque wire view (Stamped).
+
+@derive(std.Json, Eq, Show)
+pub enum Resource {
+    Bucket { name: str, reg: str },
+}
+
+/// Stable identity, unique within a stack. The engine diffs on this only.
+pub fn id(r: Resource) -> str {
+    match r {
+        .Bucket { name, .. } => "bucket:$name",
+    }
+}
+
+/// Which provider handles this resource kind.
+pub fn provider(r: Resource) -> str {
+    match r {
+        .Bucket { .. } => "aws",
+    }
+}
+
+pub fn describe(r: Resource) -> str {
+    match r {
+        .Bucket { name, reg } => "bucket $name ($reg)",
+    }
+}
+
+/// The wire view — what the config emits and the engine carries. `config` is the
+/// serialized resource body, opaque to the engine, passed to the provider verbatim.
+@derive(std.Json, Eq, Show)
+pub struct Stamped {
+    id: str,
+    provider: str,
+    config: str,
+}
+
+pub fn stamp(r: Resource) -> Stamped {
+    Stamped { id: id(r), provider: provider(r), config: std.json.encode(r) }
+}
+
+test "stamp encodes a bucket into the wire shape" {
+    let s = stamp(Resource.Bucket { name: "b", reg: "us-east-1" })
+    assert s.id == "bucket:b"
+    assert s.provider == "aws"
+    assert s.config.contains("Bucket")
+}
+
+test "config round-trips through Stamped back to a Resource" {
+    let s = stamp(Resource.Bucket { name: "b", reg: "us-east-1" })
+    let back: Resource = std.json.decode(s.config)?
+    assert back == Resource.Bucket { name: "b", reg: "us-east-1" }
+}
