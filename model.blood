@@ -39,12 +39,19 @@ pub enum Resource {
         tags: Option<Vec<Tag>> = Option.None,
         public_access_block: Option<PublicAccessBlock> = Option.None,
     },
+    IamRole {
+        name: str,
+        assume_role_policy: str,
+        policy: Option<str> = Option.None,
+        path: Option<str> = Option.None,
+    },
 }
 
 /// Stable identity, unique within a stack. The engine diffs on this only.
 pub fn id(r: Resource) -> str {
     match r {
         .Bucket { name, .. } => "bucket:$name",
+        .IamRole { name, .. } => "role:$name",
     }
 }
 
@@ -52,12 +59,14 @@ pub fn id(r: Resource) -> str {
 pub fn provider(r: Resource) -> str {
     match r {
         .Bucket { .. } => "aws",
+        .IamRole { .. } => "aws",
     }
 }
 
 pub fn describe(r: Resource) -> str {
     match r {
         .Bucket { name, reg, .. } => "bucket $name ($reg)",
+        .IamRole { name, .. } => "role $name",
     }
 }
 
