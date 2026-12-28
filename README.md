@@ -1,6 +1,6 @@
-# iac-model
+# ichor-model
 
-The shared resource schema for the [iac](https://github.com/jrosco/iac) infrastructure
+The shared resource schema for the [ichor](https://github.com/jrosco/ichor) infrastructure
 engine.
 
 Defines the `Resource` type, the `Stamped` wire view (`{id, provider, config}`), and the
