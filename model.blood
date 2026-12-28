@@ -60,7 +60,7 @@ pub enum Resource {
     },
     IamRole {
         name: str,
-        assume_role_policy: str,
+        assume_role_policy: PolicyDocument,
         policy: Option<PolicyDocument> = Option.None,
         path: Option<str> = Option.None,
     },
