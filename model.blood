@@ -26,6 +26,25 @@ pub struct PublicAccessBlock {
     restrict_public_buckets: bool = false,
 }
 
+/// One IAM policy statement. `aws_principal` entries are ARNs or `role/<name>` references
+/// (resolved to the account's role ARN by the provider); `{account}` is substituted anywhere.
+@derive(std.Json, Eq, Show)
+pub struct PolicyStatement {
+    effect: str,
+    actions: Vec<str>,
+    resources: Vec<str>,
+    aws_principal: Option<Vec<str>> = Option.None,
+    service_principal: Option<str> = Option.None,
+}
+
+/// An IAM policy document (the typed form of a bucket/role policy — the provider serialises
+/// it to the JSON AWS expects, so the config never hand-writes the JSON).
+@derive(std.Json, Eq, Show)
+pub struct PolicyDocument {
+    version: str = "2012-10-17",
+    statements: Vec<PolicyStatement>,
+}
+
 @derive(std.Json, Eq, Show)
 pub enum Resource {
     Bucket {
@@ -33,7 +52,7 @@ pub enum Resource {
         reg: str,
         versioning: Option<str> = Option.None,
         lifecycle: Option<Vec<LifecycleRule>> = Option.None,
-        policy: Option<str> = Option.None,
+        policy: Option<PolicyDocument> = Option.None,
         encryption: Option<str> = Option.None,
         kms_key_id: Option<str> = Option.None,
         tags: Option<Vec<Tag>> = Option.None,
@@ -42,7 +61,7 @@ pub enum Resource {
     IamRole {
         name: str,
         assume_role_policy: str,
-        policy: Option<str> = Option.None,
+        policy: Option<PolicyDocument> = Option.None,
         path: Option<str> = Option.None,
     },
 }
