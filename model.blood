@@ -41,6 +41,17 @@ pub fn stamp(r: Resource) -> Stamped {
     Stamped { id: id(r), provider: provider(r), config: std.json.encode(r) }
 }
 
+/// The standard config program entry. Every app delegates its `main` to this, so a
+/// config is just `stack()` — this handles the encode/write/exit-code ceremony.
+pub fn run(stack: Vec<Stamped>) -> u8 needs { std.sys.Stdio } {
+    try {
+        std.sys.Stdio.write_out(std.json.encode(stack))?
+        0
+    } catch {
+        std.sys.IoError { .. } => 2,
+    }
+}
+
 test "stamp encodes a bucket into the wire shape" {
     let s = stamp(Resource.Bucket { name: "b", reg: "us-east-1" })
     assert s.id == "bucket:b"
